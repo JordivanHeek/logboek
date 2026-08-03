@@ -91,6 +91,113 @@ const VOLGORDE = ["A", "B", "C"];
 const BASISNAMEN = {};
 VOLGORDE.forEach((l) => PROGRAM[l].slots.forEach((s) => s.varianten.forEach((v) => { BASISNAMEN[v.id] = v.naam; })));
 
+/* ---------- spiergroepen ---------- */
+
+const SPIERGROEP = {
+  hacksquat: "benen", legpress: "benen", smithsquat: "benen", bulgarian: "benen", legext: "benen", lunge: "benen",
+  rdl: "benen", legcurl: "benen", pullthrough: "benen", lyingcurl: "benen", hipthrust: "benen",
+  bench: "borst", dbbench: "borst", chestpress: "borst", incdb: "borst", incbb: "borst",
+  pulldown: "rug", pullup: "rug", highrow: "rug", cablerow: "rug", csrow: "rug", tbarrow: "rug", machinerow: "rug", trapbar: "rug",
+  latraise: "schouders", machineraise: "schouders", cablelat: "schouders", ohp: "schouders", dbshoulder: "schouders",
+  machinepress: "schouders", facepull: "schouders", reversepec: "schouders", reardeltfly: "schouders",
+  pushdown: "armen", overheadext: "armen", skullcrusher: "armen", inccurl: "armen", cablecurl: "armen",
+  ezcurl: "armen", hammercurl: "armen", preacher: "armen",
+  calf: "kuiten", seatedcalf: "kuiten", legpresscalf: "kuiten",
+};
+
+const GROEP_INFO = {
+  borst: { naam: "Borst", kleur: "var(--signal)" },
+  rug: { naam: "Rug", kleur: "var(--blue)" },
+  benen: { naam: "Benen", kleur: "var(--ink)" },
+  schouders: { naam: "Schouders", kleur: "var(--blue)" },
+  armen: { naam: "Armen", kleur: "var(--signal)" },
+  kuiten: { naam: "Kuiten", kleur: "var(--ink)" },
+};
+
+const GROEP_DELEN = {
+  borst: ["torso"],
+  rug: ["torso"],
+  benen: ["dijL", "dijR"],
+  schouders: ["schouder", "armL", "armR"],
+  armen: ["armL", "armR"],
+  kuiten: ["kuitL", "kuitR"],
+};
+
+function spierIcoon(groep) {
+  const info = GROEP_INFO[groep];
+  if (!info) return "";
+  const aan = info.kleur, uit = "var(--rule)";
+  const delen = GROEP_DELEN[groep] || [];
+  const kl = (naam) => 'style="fill:' + (delen.includes(naam) ? aan : uit) + '"';
+  return '<svg width="18" height="26" viewBox="0 0 28 44" aria-hidden="true">' +
+    '<circle cx="14" cy="5" r="5" ' + kl("hoofd") + '></circle>' +
+    '<rect x="3" y="10" width="22" height="3" ' + kl("schouder") + '></rect>' +
+    '<rect x="0" y="13" width="5" height="19" ' + kl("armL") + '></rect>' +
+    '<rect x="23" y="13" width="5" height="19" ' + kl("armR") + '></rect>' +
+    '<rect x="7" y="11" width="14" height="14" ' + kl("torso") + '></rect>' +
+    '<rect x="7" y="26" width="6" height="10" ' + kl("dijL") + '></rect>' +
+    '<rect x="15" y="26" width="6" height="10" ' + kl("dijR") + '></rect>' +
+    '<rect x="7" y="37" width="6" height="7" ' + kl("kuitL") + '></rect>' +
+    '<rect x="15" y="37" width="6" height="7" ' + kl("kuitR") + '></rect>' +
+  '</svg>';
+}
+
+function spierBadge(id) {
+  const groep = SPIERGROEP[id];
+  if (!groep) return "";
+  const info = GROEP_INFO[groep];
+  return '<div class="spier">' + spierIcoon(groep) + '<em>' + esc(info.naam) + '</em></div>';
+}
+
+/* ---------- uitleg per oefening ---------- */
+
+const UITLEG = {
+  hacksquat: "Voeten iets voor het midden van de plaat, onderrug blijft tegen de rugsteun. Zak tot iets onder evenwijdig en druk door de hele voet.",
+  legpress: "Voeten op schouderbreedte, onderrug blijft in het kussen. Laat de knieën niet volledig doorstrekken bovenaan.",
+  smithsquat: "Voeten iets voor de stang zodat je verticaal kan zakken. Zelfde dieptecontrole als bij een vrije squat.",
+  bench: "Schouderbladen samengetrokken en naar beneden, voeten stevig op de vloer. Stang raakt licht de borst, druk daarna explosief terug.",
+  dbbench: "Dumbbells eindigen recht boven de schouders, lichte boog in de baan. Houd de negatieve fase onder controle.",
+  chestpress: "Rug plat tegen de rugleuning, handvatten op borsthoogte. Strek de ellebogen niet volledig door bovenaan.",
+  pulldown: "Lichte achteroverleun, trek de stang naar het bovenste borstbeen. Ellebogen naar beneden en iets naar achteren.",
+  pullup: "Start vanuit volledige hang, kin boven de stang. Zak gecontroleerd terug, vermijd zwaaien.",
+  highrow: "Ellebogen hoog en naar achteren trekken, borst vooruit. Knijp de schouderbladen bovenaan samen.",
+  rdl: "Lichte buiging in de knieën, heupen naar achteren, rug recht. Stang of dumbbells blijven dicht langs de benen.",
+  legcurl: "Enkels net onder de rol, heupen blijven op de bank. Volledige bewegingsuitslag, niet met momentum zwaaien.",
+  pullthrough: "Kabel tussen de benen door, buig vanuit de heup met rechte rug. Sta op met een harde bilcontractie.",
+  latraise: "Lichte buiging in de ellebogen, til tot schouderhoogte. Leid met de ellebogen, niet met de handen.",
+  machineraise: "Ellebogen tegen de kussens, til gecontroleerd tot schouderhoogte. Geen momentum vanuit de romp.",
+  cablelat: "Kabel vanaf de zijkant, til diagonaal tot schouderhoogte. Lichte voorover leun geeft meer spanning door de hele beweging.",
+  pushdown: "Ellebogen vast tegen het lichaam, druk de stang volledig door. Alleen de onderarm beweegt.",
+  overheadext: "Ellebogen naast het hoofd, kabel achter je. Volledige stretch onderin, laat de ellebogen niet uitwaaieren.",
+  skullcrusher: "Ellebogen blijven op dezelfde plek, buig richting voorhoofd. Houd de bovenarmen verticaal.",
+  trapbar: "Sta in het midden van de bar, borst hoog, druk door de vloer. Stang blijft dicht bij het lichaam de hele beweging.",
+  hipthrust: "Schouderbladen op de bank, kin naar de borst. Volledige heupextensie met een harde bilcontractie bovenaan.",
+  ohp: "Sta stabiel met aangespannen romp, pers de stang recht omhoog langs het gezicht. Vermijd overmatige rugholling.",
+  dbshoulder: "Dumbbells starten naast het hoofd, druk recht omhoog. De rugleuning ondersteunt de onderrug.",
+  machinepress: "Handvatten op schouderhoogte, druk gecontroleerd omhoog. Niet volledig doorstrekken bovenaan.",
+  cablerow: "Rug recht houden, trek de handvatten naar de onderbuik. Schouderbladen samen aan het eind, geen momentum.",
+  csrow: "Borst tegen het kussen, trek met de ellebogen naar achteren. Romp blijft stil.",
+  tbarrow: "Lichte buiging vanuit de heup, rug recht. Trek de stang naar de onderborst.",
+  lunge: "Grote stap naar voren, knie zakt richting de vloer zonder de grond te raken. Druk terug via de voorste hiel.",
+  inccurl: "Bank op een lichte hoek, armen hangen volledig gestrekt. Curl zonder de schouders naar voren te trekken.",
+  cablecurl: "Ellebogen vast langs het lichaam, curl omhoog zonder te zwaaien. Volledige stretch onderin.",
+  ezcurl: "Ellebogen dicht bij het lichaam, curl gecontroleerd omhoog. Vermijd het gebruik van de rug voor momentum.",
+  facepull: "Kabel op ooghoogte, trek naar het gezicht met de ellebogen hoog. Knijp de schouderbladen samen aan het eind.",
+  reversepec: "Handvatten kruislings of recht, breng de armen naar achteren op schouderhoogte. Lichte buiging in de ellebogen.",
+  reardeltfly: "Lichte voorover leun, til de kabels naar buiten en achteren. Leid met de ellebogen.",
+  incdb: "Bank op 30 tot 45 graden, dumbbells eindigen boven de bovenborst. Controleer de negatieve fase.",
+  incbb: "Bank op 30 tot 45 graden, stang raakt de bovenborst. Laat de ellebogen niet te ver naar buiten wijzen.",
+  bulgarian: "Achterste voet op de bank, meeste gewicht op de voorste voet. Zak recht naar beneden.",
+  legext: "Rug tegen de rugleuning, strek de knieën volledig door. Korte pauze bovenaan, gecontroleerd terug.",
+  machinerow: "Borst tegen het kussen indien aanwezig, trek de handvatten naar het lichaam. Schouderbladen samenknijpen.",
+  lyingcurl: "Heupen plat op de bank, enkels onder de rol. Volledige bewegingsuitslag zonder de heupen op te tillen.",
+  hammercurl: "Neutrale handgreep, ellebogen vast langs het lichaam. Curl zonder te zwaaien.",
+  preacher: "Bovenarmen plat op het kussen, curl zonder de schouders op te trekken. Volledige stretch onderin.",
+  calf: "Volledige stretch onderin, kom hoog op de tenen. Korte pauze bovenaan, gecontroleerd zakken.",
+  seatedcalf: "Knieën onder het kussen, volledige stretch onderin. Kom hoog op de tenen, gecontroleerd terug.",
+  legpresscalf: "Voeten laag op de plaat met de tenen naar voren. Volledige enkelbeweging, niet vanuit de knieën duwen.",
+};
+
 const KLACHT = ["pijn","last","zeer","blessure","tintel","irritat","stijf","overbelast","klacht","gevoelig","niet lekker","vervelend","trok","trekt","steek","zeurt","zeurend"];
 const DEEL = ["schouder","knie","rug","onderrug","elleboog","heup","nek","pols","hamstring","lies","bicep","tricep","enkel","kuit","borst"];
 const heeftKlacht = (t) => !!t && KLACHT.some((w) => t.toLowerCase().includes(w));
@@ -145,8 +252,11 @@ let UI = {
   sets: {},        // id -> [{kg,reps,done}]
   keuze: {},       // slot -> variantId
   notities: {},    // id -> tekst
+  extraSets: {},   // id -> aantal extra sets bovenop het fase-aantal
+  extraOef: [],    // [{id, naam}] losse oefeningen toegevoegd voor deze sessie
   openVar: null,
   openNote: null,
+  openUitleg: null,
   grafiekSel: null,
 };
 let restTimer = null;
@@ -161,13 +271,15 @@ function initUI() {
     UI.sets = c.sets || {};
     UI.keuze = c.keuze || {};
     UI.notities = c.notities || {};
+    UI.extraSets = c.extraSets || {};
+    UI.extraOef = c.extraOef || [];
     UI.sessieDatum = c.datum || vandaagISO();
     if (c.datum && c.datum !== vandaagISO()) UI.conceptDatum = c.datum;
   } else UI.letter = volgend;
 }
 
 function schrijfConcept() {
-  D.concept = { datum: UI.sessieDatum, letter: UI.letter, sets: UI.sets, keuze: UI.keuze, notities: UI.notities };
+  D.concept = { datum: UI.sessieDatum, letter: UI.letter, sets: UI.sets, keuze: UI.keuze, notities: UI.notities, extraSets: UI.extraSets, extraOef: UI.extraOef };
   bewaar();
 }
 
@@ -192,17 +304,64 @@ function advies(oef, fase) {
   const geldig = vorig.sets.filter((s) => nummer(s.kg) > 0 && nummer(s.reps) > 0);
   if (!geldig.length) return { tekst: "Geen data vorige keer.", type: "hold", kg: "" };
   const kg = Math.max.apply(null, geldig.map((s) => nummer(s.kg)));
+
   if (heeftKlacht(vorig.notitie)) {
     const deel = welkDeel(vorig.notitie);
     return { tekst: "Vorige keer klachten" + (deel ? " (" + deel + ")" : "") + ". Blijf op " + kg + " kg of pak een alternatief, en stop bij de eerste twijfel.", type: "warn", kg: String(kg) };
   }
   if (fase.deload) { const dk = Math.round((kg * 0.6) / 2.5) * 2.5; return { tekst: "Deloadweek: " + dk + " kg, rustig blijven", type: "hold", kg: String(dk) }; }
+
+  const minReps = Math.min.apply(null, geldig.map((s) => nummer(s.reps)));
+  const gefaald = minReps < oef.min - 1;
+
+  const geschiedenis = D.sessies.filter((s) => s.sets[oef.id] && s.sets[oef.id].some((x) => nummer(x.kg) > 0 && nummer(x.reps) > 0));
+  const e1rmVan = (s) => Math.max.apply(null, s.sets[oef.id].filter((x) => nummer(x.kg) > 0 && nummer(x.reps) > 0).map((x) => e1rm(nummer(x.kg), nummer(x.reps))));
+  const laatste2 = geschiedenis.slice(-2).map(e1rmVan);
+  const terugval = laatste2.length === 2 && laatste2[1] < laatste2[0] * 0.95;
+  const laatste3 = geschiedenis.slice(-3).map(e1rmVan);
+  const vlak = laatste3.length === 3 && laatste3[2] <= laatste3[0];
+
+  if (gefaald) {
+    const dk = Math.max(oef.inc, Math.round((kg * 0.9) / oef.inc) * oef.inc);
+    return { tekst: "Vorige keer onder de " + oef.min + " reps gebleven. Ga naar " + dk + " kg en bouw de reps weer op.", type: "warn", kg: String(dk) };
+  }
+  if (terugval) {
+    return { tekst: "Iets minder dan de sessie ervoor. Blijf op " + kg + " kg, focus op nette herhalingen.", type: "hold", kg: String(kg) };
+  }
   if (geldig.every((s) => nummer(s.reps) >= oef.max))
     return { tekst: "Verhogen naar " + (kg + oef.inc) + " kg, terug naar " + oef.min + " reps", type: "up", kg: String(kg + oef.inc) };
-  return { tekst: "Blijf op " + kg + " kg, pak meer herhalingen", type: "hold", kg: String(kg) };
+
+  const doelReps = Math.min(oef.max, minReps + 1);
+  let tekst = "Blijf op " + kg + " kg, mik op " + doelReps + " reps op de eerste set";
+  if (vlak) tekst += ". Drie sessies geen vooruitgang, overweeg een extra set of een andere variant";
+  return { tekst: tekst, type: "hold", kg: String(kg) };
 }
 
 function aantalSets(idx, week, fase) { return (week >= 8 && week <= 11 && idx < 2) ? fase.sets + 1 : fase.sets; }
+
+function setsHtml(id, n, tipKg, repPlaceholder, rust) {
+  const rij = UI.sets[id] || [];
+  let h = '<div class="sets">';
+  for (let i = 0; i < n; i++) {
+    const s = rij[i] || { kg: "", reps: "", done: false };
+    h += '<div class="set ' + (s.done ? "done" : "") + '">';
+    h += '<div class="set-n">' + (i + 1) + '</div>';
+    h += '<div class="fld"><input inputmode="decimal" data-fld="' + id + '|' + i + '|kg" placeholder="' + (tipKg || "0") + '" value="' + esc(s.kg) + '"><span>kg</span></div>';
+    h += '<div class="fld"><input inputmode="numeric" data-fld="' + id + '|' + i + '|reps" placeholder="' + repPlaceholder + '" value="' + esc(s.reps) + '"><span>rep</span></div>';
+    h += '<button class="chk" data-chk="' + id + '|' + id + '|' + i + '|' + rust + '">' + (s.done ? "&check;" : "") + '</button>';
+    h += '</div>';
+  }
+  h += '</div>';
+  return h;
+}
+
+function addSetKnoppen(id) {
+  let h = '<div class="mini" style="margin-top:6px">';
+  h += '<button data-addset="' + id + '">+ Set</button>';
+  if ((UI.extraSets[id] || 0) > 0) h += '<button data-remset="' + id + '" class="weg">&minus; Set</button>';
+  h += '</div>';
+  return h;
+}
 
 /* ---------- sync-indicator ---------- */
 function zetSync(staat) {
@@ -275,20 +434,25 @@ function viewTraining(week, fase) {
   w.slots.forEach((slot, idx) => {
     const oef = actief(slot);
     const isAlt = oef.id !== slot.varianten[0].id;
-    const n = aantalSets(idx, week, fase);
+    const nBasis = aantalSets(idx, week, fase);
+    const n = nBasis + (UI.extraSets[oef.id] || 0);
     const tip = advies(oef, fase);
     const vorig = laatsteVan(oef.id);
-    const rij = UI.sets[oef.id] || [];
     const notitie = UI.notities[oef.id] || "";
     const oudKlacht = vorig && heeftKlacht(vorig.notitie);
+    const heeftUitleg = !!UITLEG[oef.id];
 
     h += '<div class="oef ' + (oudKlacht ? "alarm" : "") + '">';
     h += '<div class="oef-hd"><div class="oef-n">' + (slot.groep ? '<span class="ss">' + slot.groep + '</span>' : "") + esc(oef.naam) + '</div><div class="oef-r">' + oef.min + '-' + oef.max + '</div></div>';
+    h += spierBadge(oef.id);
 
     h += '<div class="mini">';
     h += '<button data-var="' + slot.slot + '" class="' + (UI.openVar === slot.slot ? "aan" : "") + '">' + (isAlt ? "Gewisseld" : "Wissel oefening") + '</button>';
+    if (heeftUitleg) h += '<button data-uitleg="' + slot.slot + '" class="' + (UI.openUitleg === slot.slot ? "aan" : "") + '">Uitleg</button>';
     h += '<button data-note="' + slot.slot + '" class="' + (UI.openNote === slot.slot ? "aan" : notitie ? "vol" : "") + '">' + (notitie ? "Notitie &check;" : "Notitie") + '</button>';
     h += '</div>';
+
+    if (UI.openUitleg === slot.slot && heeftUitleg) h += '<div class="uitleg">' + esc(UITLEG[oef.id]) + '</div>';
 
     if (UI.openVar === slot.slot) {
       h += '<div class="varlijst">';
@@ -310,18 +474,36 @@ function viewTraining(week, fase) {
       h += '<textarea class="note" data-notefld="' + oef.id + '" placeholder="Bijvoorbeeld: last van schouder bij laatste set. Of: machine bezet, dumbbells gedaan.">' + esc(notitie) + '</textarea>';
     }
 
-    h += '<div class="sets">';
-    for (let i = 0; i < n; i++) {
-      const s = rij[i] || { kg: "", reps: "", done: false };
-      h += '<div class="set ' + (s.done ? "done" : "") + '">';
-      h += '<div class="set-n">' + (i + 1) + '</div>';
-      h += '<div class="fld"><input inputmode="decimal" data-fld="' + oef.id + '|' + i + '|kg" placeholder="' + (tip.kg || "0") + '" value="' + esc(s.kg) + '"><span>kg</span></div>';
-      h += '<div class="fld"><input inputmode="numeric" data-fld="' + oef.id + '|' + i + '|reps" placeholder="' + oef.min + '" value="' + esc(s.reps) + '"><span>rep</span></div>';
-      h += '<button class="chk" data-chk="' + slot.slot + '|' + oef.id + '|' + i + '|' + slot.rust + '">' + (s.done ? "&check;" : "") + '</button>';
-      h += '</div>';
-    }
-    h += '</div></div>';
+    h += setsHtml(oef.id, n, tip.kg, oef.min, slot.rust);
+    h += addSetKnoppen(oef.id);
+    h += '</div>';
   });
+
+  h += '<div class="extra-sectie">';
+  h += '<p class="eyebrow">Extra oefening voor vandaag</p>';
+  UI.extraOef.forEach((ex) => {
+    const tip = advies({ id: ex.id, min: 8, max: 12, inc: 2.5 }, fase);
+    const vorig = laatsteVan(ex.id);
+    const notitie = UI.notities[ex.id] || "";
+    const n = fase.sets + (UI.extraSets[ex.id] || 0);
+    h += '<div class="oef">';
+    h += '<div class="oef-hd"><div class="oef-n">' + esc(ex.naam) + '</div><div class="oef-r">eigen</div></div>';
+    h += '<div class="mini">';
+    h += '<button data-note="' + ex.id + '" class="' + (UI.openNote === ex.id ? "aan" : notitie ? "vol" : "") + '">' + (notitie ? "Notitie &check;" : "Notitie") + '</button>';
+    h += '<button data-verwex="' + ex.id + '" class="weg">Verwijderen</button>';
+    h += '</div>';
+    if (vorig) {
+      h += '<div class="vorige">Vorige (' + datumKort(vorig.sessie.datum) + '): ' + vorig.sets.map((s) => s.kg + "&times;" + s.reps).join("  ") + '</div>';
+      if (vorig.notitie) h += '<div class="notevorig ' + (heeftKlacht(vorig.notitie) ? "rood" : "") + '">' + esc(vorig.notitie) + '</div>';
+    }
+    h += '<div class="tip ' + (tip.type === "up" ? "" : tip.type === "warn" ? "warn" : "hold") + '">' + tip.tekst + '</div>';
+    if (UI.openNote === ex.id) h += '<textarea class="note" data-notefld="' + ex.id + '" placeholder="Notitie bij deze oefening">' + esc(notitie) + '</textarea>';
+    h += setsHtml(ex.id, n, tip.kg, 8, 90);
+    h += addSetKnoppen(ex.id);
+    h += '</div>';
+  });
+  h += '<div class="eigenrij" style="margin-top:10px"><input id="extra-naam" placeholder="Naam van de oefening"><button data-extra-add>Toevoegen</button></div>';
+  h += '</div>';
 
   const gelogd = Object.values(UI.sets).flat().filter((s) => s.done && nummer(s.kg) > 0).length;
   h += '<button class="btn" id="afronden" ' + (gelogd === 0 ? "disabled" : "") + '>' + (gelogd === 0 ? "Nog geen sets afgevinkt" : "Sessie afronden &middot; " + gelogd + " sets") + '</button>';
@@ -336,13 +518,44 @@ function bindTraining(week, fase) {
 
   document.querySelectorAll("[data-letter]").forEach((b) => b.addEventListener("click", () => {
     UI.letter = b.getAttribute("data-letter"); UI.sets = {}; UI.keuze = {}; UI.notities = {};
-    UI.openVar = null; UI.openNote = null; schrijfConcept(); render();
+    UI.extraSets = {}; UI.extraOef = [];
+    UI.openVar = null; UI.openNote = null; UI.openUitleg = null; schrijfConcept(); render();
   }));
   document.querySelectorAll("[data-var]").forEach((b) => b.addEventListener("click", () => {
     const s = b.getAttribute("data-var"); UI.openVar = UI.openVar === s ? null : s; render();
   }));
+  document.querySelectorAll("[data-uitleg]").forEach((b) => b.addEventListener("click", () => {
+    const s = b.getAttribute("data-uitleg"); UI.openUitleg = UI.openUitleg === s ? null : s; render();
+  }));
   document.querySelectorAll("[data-note]").forEach((b) => b.addEventListener("click", () => {
     const s = b.getAttribute("data-note"); UI.openNote = UI.openNote === s ? null : s; render();
+  }));
+  document.querySelectorAll("[data-addset]").forEach((b) => b.addEventListener("click", () => {
+    const id = b.getAttribute("data-addset");
+    if ((UI.extraSets[id] || 0) >= 5) return;
+    UI.extraSets[id] = (UI.extraSets[id] || 0) + 1; schrijfConcept(); render();
+  }));
+  document.querySelectorAll("[data-remset]").forEach((b) => b.addEventListener("click", () => {
+    const id = b.getAttribute("data-remset");
+    if ((UI.extraSets[id] || 0) <= 0) return;
+    UI.extraSets[id]--;
+    if (UI.sets[id]) UI.sets[id].pop();
+    schrijfConcept(); render();
+  }));
+  const extraAdd = document.querySelector("[data-extra-add]");
+  if (extraAdd) extraAdd.addEventListener("click", () => {
+    const inp = document.getElementById("extra-naam");
+    const naam = (inp.value || "").trim(); if (!naam) return;
+    const id = slug(naam);
+    if (!UI.extraOef.some((e) => e.id === id)) UI.extraOef.push({ id: id, naam: naam });
+    if (!D.eigen.some((e) => e.id === id && e.slot === "extra")) D.eigen.push({ slot: "extra", id: id, naam: naam, min: 8, max: 12, inc: 2.5 });
+    schrijfConcept(); render();
+  });
+  document.querySelectorAll("[data-verwex]").forEach((b) => b.addEventListener("click", () => {
+    const id = b.getAttribute("data-verwex");
+    UI.extraOef = UI.extraOef.filter((e) => e.id !== id);
+    delete UI.sets[id]; delete UI.notities[id]; delete UI.extraSets[id];
+    schrijfConcept(); render();
   }));
   document.querySelectorAll("[data-pick]").forEach((b) => b.addEventListener("click", () => {
     const p = b.getAttribute("data-pick").split("|"); UI.keuze[p[0]] = p[1]; UI.openVar = null; schrijfConcept(); render();
@@ -393,7 +606,7 @@ function rondAf(week) {
   Object.keys(UI.notities).forEach((k) => { if (UI.notities[k] && UI.notities[k].trim()) bewaarNot[k] = UI.notities[k].trim(); });
   D.sessies.push({ id: Date.now(), datum: UI.sessieDatum, week: weekUitStart(D.start, UI.sessieDatum), letter: UI.letter, sets: schoon, notities: bewaarNot });
   D.concept = null;
-  UI.sets = {}; UI.keuze = {}; UI.notities = {}; UI.conceptDatum = null; UI.sessieDatum = vandaagISO();
+  UI.sets = {}; UI.keuze = {}; UI.notities = {}; UI.extraSets = {}; UI.extraOef = []; UI.conceptDatum = null; UI.sessieDatum = vandaagISO();
   UI.letter = VOLGORDE[(VOLGORDE.indexOf(UI.letter) + 1) % 3];
   UI.tab = "historie"; stopRest(); bewaar(); render();
 }
@@ -489,12 +702,16 @@ function viewAdvies(week, fase) {
   const vlaggen = [];
   laatste.forEach((s) => Object.keys(s.notities || {}).forEach((id) => { if (heeftKlacht(s.notities[id])) vlaggen.push({ datum: s.datum, oef: namen[id] || id, deel: welkDeel(s.notities[id]), n: s.notities[id] }); }));
 
-  const stagnatie = [], klaarVoorMeer = [];
+  const stagnatie = [], klaarVoorMeer = [], terugval = [];
   Object.keys(namen).forEach((id) => {
     const reeks = D.sessies.filter((s) => s.sets[id]);
     if (reeks.length >= 3) {
       const laat3 = reeks.slice(-3).map((s) => Math.max.apply(null, s.sets[id].map((x) => e1rm(x.kg, x.reps))));
       if (laat3[2] <= laat3[0]) stagnatie.push(namen[id]);
+    }
+    if (reeks.length >= 2) {
+      const laat2 = reeks.slice(-2).map((s) => Math.max.apply(null, s.sets[id].map((x) => e1rm(x.kg, x.reps))));
+      if (laat2[1] < laat2[0] * 0.95) terugval.push(namen[id]);
     }
     const oef = [].concat.apply([], VOLGORDE.map((l) => PROGRAM[l].slots.map((sl) => sl.varianten.find((v) => v.id === id)))).find(Boolean)
       || D.eigen.find((e) => e.id === id);
@@ -515,6 +732,8 @@ function viewAdvies(week, fase) {
   else h += '<div class="grijs">Nog geen oefening op de bovengrens van alle sets. Blijf op gewicht en pak meer herhalingen.</div>';
 
   if (stagnatie.length) { h += '<h4>Drie sessies geen vooruitgang</h4>'; h += '<div class="grijs">' + stagnatie.map(esc).join(", ") + '. Voeg een set toe of wissel naar een variant.</div>'; }
+
+  if (terugval.length) { h += '<h4>Lichte terugval</h4>'; h += '<div class="grijs">' + terugval.map(esc).join(", ") + '. Check techniek, herstel en slaap voor je verder verzwaart.</div>'; }
 
   h += '<h4>Aandachtspunten uit je notities</h4>';
   if (vlaggen.length) vlaggen.slice(-5).reverse().forEach((v) => h += '<div class="vlag"><b>' + esc(v.oef) + '</b>' + (v.deel ? ", " + esc(v.deel) : "") + ' &middot; ' + datumKort(v.datum) + '<div class="grijs">' + esc(v.n) + '</div></div>');

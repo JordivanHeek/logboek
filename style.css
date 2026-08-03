@@ -72,6 +72,16 @@ body { background:var(--paper); color:var(--ink); font-family:'Chivo',sans-serif
   font-family:'Chivo Mono',monospace; font-size:10px; letter-spacing:.08em; text-transform:uppercase; padding:5px 9px; }
 .mini button.aan { background:var(--ink); color:var(--paper); border-color:var(--ink); }
 .mini button.vol { border-color:var(--blue); color:var(--blue); }
+.mini button.weg { border-color:var(--signal); color:var(--signal); }
+
+.spier { display:flex; align-items:center; gap:6px; margin-top:6px; }
+.spier em { font-family:'Chivo Mono',monospace; font-style:normal; font-size:10px; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-60); }
+
+.uitleg { margin-top:8px; border-left:2px solid var(--blue); padding-left:8px; font-size:13px; line-height:1.55; color:var(--ink); }
+
+.extra-sectie { margin-top:24px; border-top:2px solid var(--ink); padding-top:16px; }
+.extra-sectie > .oef { border-top:1px solid var(--rule); padding:14px 0; }
+.extra-sectie > .oef:first-of-type { border-top:0; padding-top:8px; }
 
 .varlijst { margin-top:8px; border:1px solid var(--ink); }
 .varlijst button { display:block; width:100%; text-align:left; background:var(--paper); border:0;
